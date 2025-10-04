@@ -6,6 +6,8 @@ import Error from './components/Error';
 import StartScreen from './components/StartScreen';
 import Question from './components/Question';
 import NextButton from './components/NextButton';
+import Progress from './components/Progress';
+import FinishedScreen from './components/FinishedScreen';
 
 const initialState = {
 	questions: [],
@@ -45,7 +47,10 @@ function reducer(state, action) {
 		}
 		case 'nextQuestion':
 			return { ...state, index: state.index + 1, answer: null };
-
+		case 'finished':
+			return { ...state, status: 'finished' };
+		case 'restart':
+			return { ...state, status: 'ready', index: 0, answer: null, points: 0 };
 		default:
 			throw new Error('Action unknown');
 	}
@@ -58,6 +63,10 @@ function App() {
 	);
 
 	const numOfQuestions = questions.length;
+	const maxPossiblPoints = questions.reduce(
+		(prev, curr) => prev + curr.points,
+		0,
+	);
 
 	useEffect(function () {
 		fetch('http://localhost:3000/questions')
@@ -77,13 +86,32 @@ function App() {
 				)}
 				{status === 'active' && (
 					<>
+						<Progress
+							index={index}
+							numOfQuestions={numOfQuestions}
+							points={points}
+							maxPossiblPoints={maxPossiblPoints}
+							answer={answer}
+						/>
 						<Question
 							question={questions[index]}
 							dispatch={dispatch}
 							answer={answer}
 						/>
-						<NextButton answer={answer} dispatch={dispatch} />
+						<NextButton
+							answer={answer}
+							dispatch={dispatch}
+							index={index}
+							numOfQuestions={numOfQuestions}
+						/>
 					</>
+				)}
+				{status === 'finished' && (
+					<FinishedScreen
+						points={points}
+						maxPossiblPoints={maxPossiblPoints}
+						dispatch={dispatch}
+					/>
 				)}
 			</Main>
 		</div>
